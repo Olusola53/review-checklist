@@ -55,6 +55,21 @@ td input{width:100%;border:0;background:transparent;color:var(--ink);font:inheri
 .row label{font-size:12px;color:var(--mute)}
 #fbout{min-height:260px}
 .ex{font-size:13px;background:var(--bg);border-radius:6px;padding:8px 10px;margin-top:8px;font-style:italic}
+@media (max-width:600px){
+ header{position:static;padding:8px 12px;gap:8px}
+ header h1{font-size:15px;width:100%}
+ header input{min-width:0;flex:1}
+ header .btn{padding:5px 9px;font-size:12px}
+ .spacer{display:none}
+ nav{position:sticky;top:0;z-index:5;flex-wrap:nowrap;overflow-x:auto}
+ nav a{white-space:nowrap}
+ main{padding:10px}
+ .card{padding:12px}
+ .score button{width:40px;height:34px}
+ #logt{display:block;overflow-x:auto}
+ #mbar{display:flex}
+}
+#mbar{display:none;position:fixed;bottom:12px;right:12px;z-index:6;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 10px;box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:12px;font-weight:700}
 @media print{header,nav,.btn,.score button:not(.on){display:none!important}body{background:#fff}.card{break-inside:avoid}}
 </style>
 </head>
@@ -73,6 +88,7 @@ td input{width:100%;border:0;background:transparent;color:var(--ink);font:inheri
 </header>
 <nav id="nav"></nav>
 <main id="main"></main>
+<div id="mbar"></div>
 
 <script>
 const S = (id, title, opts) => Object.assign({id, title, type:'item'}, opts);
@@ -206,6 +222,8 @@ function summary(){
  if(sendBack){v.textContent='SEND BACK';v.style.background='var(--fbg)';v.style.color='var(--f)'}
  else if(scored===items.length){v.textContent='APPROVE';v.style.background='var(--pbg)';v.style.color='var(--p)'}
  else{v.textContent=`Scored ${scored}/${items.length}`;v.style.background='';v.style.color='var(--mute)'}
+ const m=document.getElementById('mbar');
+ if(m)m.innerHTML=`<span style="color:var(--p)">P ${c.P}</span><span style="color:var(--g)">G ${c.G}</span><span style="color:var(--f)">F ${c.F}</span><span style="color:${v.style.color}">${v.textContent}</span>`;
 }
 
 document.addEventListener('click',e=>{
