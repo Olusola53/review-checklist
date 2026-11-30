@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recording Review Tool</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b1f24;--mute:#66707c;--line:#e3e6ea;--accent:#3b5bdb;--p:#2f9e44;--g:#e8a317;--f:#e03131;--pbg:#ebfbee;--gbg:#fff9db;--fbg:#fff5f5}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1b1e23;--ink:#e8eaed;--mute:#9aa3ad;--line:#2c3138;--accent:#7b93ff;--pbg:#16301d;--gbg:#33290d;--fbg:#3a1616}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 8px 0 0}
+header input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:200px}
+.sum{display:flex;gap:6px;font-weight:600;font-size:13px}
+.sum span{padding:3px 8px;border-radius:12px}
+.sp{background:var(--pbg);color:var(--p)}.sg{background:var(--gbg);color:var(--g)}.sf{background:var(--fbg);color:var(--f)}
+.verdict{font-weight:700;padding:4px 10px;border-radius:6px}
+.btn{padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.spacer{flex:1}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{font-size:12px;color:var(--mute);text-decoration:none;padding:3px 8px;border-radius:10px;border:1px solid var(--line)}
+nav a:hover{color:var(--accent);border-color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:16px}
+h2{font-size:15px;margin:28px 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.card.P{border-left:4px solid var(--p)}.card.G{border-left:4px solid var(--g)}.card.F{border-left:4px solid var(--f)}
+.chead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chead h3{margin:0;font-size:15px;flex:1}
+.score{display:flex;gap:4px}
+.score button{width:34px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.score button.on[data-s=P]{background:var(--p);color:#fff;border-color:var(--p)}
+.score button.on[data-s=G]{background:var(--g);color:#fff;border-color:var(--g)}
+.score button.on[data-s=F]{background:var(--f);color:#fff;border-color:var(--f)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin-top:10px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+.grp{font-size:12px;font-weight:700;color:var(--mute);margin:6px 0 2px}
+label.ck{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}
+label.ck input{margin-top:3px}
+label.ck.done span{color:var(--mute);text-decoration:line-through}
+.warn{font-size:12.5px;background:var(--gbg);border-radius:6px;padding:6px 10px;margin-top:8px}
+.rule{font-size:12.5px;color:var(--mute);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.rule b{color:var(--ink)}
+textarea{width:100%;min-height:46px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-size:12px}
+td input{width:100%;border:0;background:transparent;color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:720px){.row{grid-template-columns:1fr 1fr}}
+.row input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.row label{font-size:12px;color:var(--mute)}
+#fbout{min-height:260px}
+.ex{font-size:13px;background:var(--bg);border-radius:6px;padding:8px 10px;margin-top:8px;font-style:italic}
+@media print{header,nav,.btn,.score button:not(.on){display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Recording Review Tool</h1>
+  <input id="taskId" placeholder="Task ID / name">
+  <div class="sum"><span class="sp" id="cP">P 0</span><span class="sg" id="cG">G 0</span><span class="sf" id="cF">F 0</span></div>
+  <span class="verdict" id="verdict">Not scored</span>
+  <div class="spacer"></div>
+  <button class="btn" onclick="exportJSON()">Save file</button>
+  <button class="btn" onclick="document.getElementById('imp').click()">Load file</button>
+  <input type="file" id="imp" accept=".json" hidden onchange="importJSON(this)">
+  <button class="btn" onclick="window.print()">Print</button>
+  <button class="btn" onclick="resetAll()">New review</button>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+const S = (id, title, opts) => Object.assign({id, title, type:'item'}, opts);
+const SECTIONS = [
+ {h:'A. Before you press play', items:[
+  {id:'prep', title:'Open beside the video', type:'list', groups:[
+   ['Open',['Task description (numbered steps)','Approved idea: Expertise + Workflow answers, starting input','Declared main app: on the priority apps list?','deliverables.zip contents','Metadata.rtf','auto-check: Files & Recording panel','auto-check: Narration panel']],
+   ['Promise list (write in notes)',['Every phase from the idea','Every named technique / feature','The constraint + the decision it should change','How the final result will be checked']],
+   ['auto-check',['Both panels actually ran (not "Not run yet" / pending)','Every flagged timestamp noted to verify','Every writer dispute read']]
+  ], note:'Promise list: phases, techniques, constraint, how result is checked…'}
+ ]},
+ {h:'B. Opening (first ~2 min)', items:[
+  S('open','Opening statement',{look:['Goal notes on screen at 0:00','Notes STAY OPEN during the opening','App starts empty; input file opened on camera (File > Open)','Opening ends by ~2:00'],
+   listen:['States the goal','Names the starting input','Lists the phases','Names expected decisions','Names the constraint(s)','Says how the result will be checked'],
+   rule:'<b>F</b> no notes shown OR no opening · <b>G</b> any piece missing / notes closed early / file already open / a bit over 2 min · <b>P</b> all ticked'})
+ ]},
+ {h:'C. Running log (fill while watching)', items:[{id:'log',title:'Timestamp log',type:'log'}]},
+ {h:'D. Complexity', items:[
+  S('1a','1a · Expertise',{look:['Advanced / niche actions (not basic nav, typing, defaults, simple filters)','Mostly real hands-on work, not scrolling / reading / highlighting / dragging while talking','Every expert technique on the promise list happens','No expert decision skipped or left at default'],
+   listen:['Explains WHY behind decisions','Calls need 2+ years in the field'],
+   rule:'<b>F</b> procedural low, OR less expertise than idea, OR mostly low-action → say procedural / theoretical · <b>P</b> → still add a growth note', pf:true}),
+  S('1b','1b · Workflow',{look:['Every phase from the idea appears (none dropped)','Each phase builds on the last, harder each time','Setup / navigation / export not counted as phases','Input file materially changed (built, restructured, fixed, extended)','Final output is verifiable'],
+   listen:['A real decision is made','The constraint CHANGES that decision','Not just commentary (explainer = fail)'],
+   rule:'<b>F</b> straight line, dropped phase, useless constraint, light edits only, padding, far less than idea · <b>P</b> → growth note', pf:true}),
+  S('2','2 · Task chain',{look:['File opened = approved starting input (or parent task final output)','It is substantive (not near-blank)','Recording builds on it'],
+   rule:'<b>F</b> wrong/missing files → re-upload · thinner/different start → re-record · idea input not substantive → back to idea stage', pf:true})
+ ]},
+ {h:'E. Narration & actions', items:[
+  S('3','3 · Narration (what / where / why)',{listen:['WHAT: names each action','WHERE: names control + screen location','WHY: for non-obvious steps','Shortcuts announced as pressed','Eyes-closed test: could redo it from audio alone'],
+   look:['No ≥30 s stretch of meaningful work silent or vague','Silence while app loads + nothing happening = ignore'],
+   warn:'auto-check can pass narration with no WHERE. Check it yourself.',
+   rule:'<b>P</b> 0 major misses · <b>G</b> 1 · <b>F</b> 2+ OR any 30 s silent / vague stretch'}),
+  S('4','4 · Mouse / intentional actions',{look:['Mouse calm or still while explaining','Every action has a reason said aloud','~1 s pause after each click; pointer on what is named','No repeated aimless clicking / circling / scrolling / hovering','No trial-and-error, busy-work, dragged-out steps','No padded narration'],
+   rule:'<b>G</b> a few stray / rushed clicks or slow stretches · <b>F</b> repeated aimless / padded · <b>Reject</b> blatant gaming'}),
+  S('5','5 · Task fulfilled',{look:['Every numbered step in task description on camera','Everything on promise list happened','Final output checked against the goal ON CAMERA','deliverables.zip opened: every input file present','deliverables.zip: final output present'],
+   warn:'auto-check only checks file names. Open the zip yourself.',
+   rule:'<b>F</b> any promised step missing / swapped for simpler, any file missing, result never checked', pf:true}),
+  S('14','14 · Main app',{look:['App with most actions + screen time = declared main app','It is on the priority apps list','Most of the video happens in it','(Supporting / web apps need not be listed)'],pf:true,
+   rule:'<b>F</b> main app not on list, not the declared one, or most of video in another app'})
+ ]},
+ {h:'F. Hard checks', items:[
+  S('pii','PII (personal info)',{look:['Names / emails / phones / addresses on screen','Usernames showing a FULL name','Notifications, menu bar, file paths with names','Video PII review card: every row labelled'],
+   listen:['Personal info said aloud','Client / project name said aloud → passes, mention in feedback'],pf:true,rule:'<b>F</b> any PII on screen or audio'}),
+  S('proj','Project screens',{look:['Review-platform window','Time-tracker window','Project Slack','(Time-tracker menu-bar icon OK · brief glimpse of client / project name OK)'],pf:true,
+   rule:'Any of these on screen → <b>Send back</b>'}),
+  S('ai','AI use',{look:['AI chat / assistant site','Google "Ask anything": anything typed = F','Google AI Mode','AI feature doing real work (subject select, generative fill…)','OK: reading AI Overview w/o follow-up · autocomplete · SWE/ML code that IS the task'],pf:true,
+   rule:'<b>F</b> any prompting / chatting / AI doing work · unclear passive features → escalate'}),
+  S('lic','Licensing / copyright',{look:['Downloaded assets show CC0 / Public Domain source ("royalty-free" ≠ OK)','No paywalled content','No creator watermarks (Gemini OK)','No copyright notices','No private repositories'],pf:true,
+   rule:'<b>F</b> asset without CC0 / PD source, or restricted content · browsing a site with a logo = fine'}),
+  S('prof','Profanity',{look:['Swear word typed by writer','Slurs / explicit / prominent on screen','Mild word on a page writer did not create'],listen:['Swear word said by writer'],
+   rule:'<b>G</b> minor on-screen, not by writer · <b>F</b> said / typed by writer or major on screen'}),
+  S('audio','Audio clarity',{listen:['Followable first time at 1x, no replay','Noise / mumbling / speed / accent only matters if it blocks understanding','Loud typing OK if voice clear','Tip: Chrome Live Caption'],pf:true,
+   rule:'<b>F</b> you have to replay or guess'}),
+  S('8','8 · Windows',{look:['Any window covering >25% of another: log start/end + both windows','Anything covering the content being worked on (any duration)','(Two tabs of one window ≠ two windows)'],
+   warn:'auto-check only flags >30 s. Check 6–30 s and working-content covers yourself.',
+   rule:'<b>P</b> ≤6 s · <b>G</b> 6–30 s · <b>F</b> >30 s OR covers working content'}),
+  S('typ','16/17 · Typing & clock',{look:['auto-check typing % read (don\'t estimate)','Task type: Coding / Content & Writing → 35%, else 25%','Menu-bar clock check passed (auto-check)'],pf:true,
+   rule:'<b>F</b> over limit · exactly at limit or one segment >45 s → approve + feedback'}),
+  S('18','18 · Metadata.rtf',{look:['Request = task recorder Goal word for word?','Apps in Task Description + Topology = task recorder apps? (auto-check does NOT check apps)'],
+   warn:'Never send back for this alone. Fix the file yourself and re-upload.',
+   rule:'<b>P</b> exact + apps match · <b>G</b> reworded, key ideas kept, apps match · <b>F</b> → fix it yourself'})
+ ]},
+ {h:'G. After watching', items:[
+  {id:'after',title:'Before you decide',type:'list',groups:[['Confirm',['Every auto-check flag verified at its timestamp','Every writer dispute judged (silence ≠ agreement)','All items scored, even after an early send-back','Decision: any F (except 18) or project screen → Send for Edits']]]}
+ ]},
+ {h:'H. Feedback', items:[{id:'fb',title:'Feedback builder',type:'fb'}]},
+ {h:'I. Silent clip narration', items:[
+  {id:'silent',title:'Narration formula',type:'list',groups:[['Each line has',['App named','Exact menu / button / field / cell named','Where on screen (top-left, sidebar, ribbon tab, row/col)','Why, for non-obvious steps','No "here / this / that / there"','Shortcuts mentioned as used']]],
+   ex:'"In Excel, I click the Data tab in the top ribbon, open What-If Analysis on the right side, and choose Goal Seek, because I need the minimum monthly sales that keeps cash above the ₦500,000 covenant."',
+   note:'Draft your narration lines here…'}
+ ]}
+];
+
+const KEY='recReviewTool.v1';
+const store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}}};
+let st = JSON.parse(store.get()||'null') || blank();
+function blank(){return {task:'',checks:{},scores:{},notes:{},log:[['','','','','']],fb:{n:'1',date:'',rev:'',pos:'',rerec:'required'}}}
+function save(){store.set(JSON.stringify(st));summary();}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function ckList(prefix, arr){return arr.map((t,i)=>{const k=prefix+'_'+i;const on=st.checks[k];return `<label class="ck${on?' done':''}"><input type="checkbox" data-k="${k}"${on?' checked':''}><span>${esc(t)}</span></label>`}).join('')}
+
+function render(){
+ const nav=[],out=[];
+ SECTIONS.forEach((sec,si)=>{
+  nav.push(`<a href="#s${si}">${esc(sec.h.split('.')[0])}. ${esc(sec.h.split('. ')[1])}</a>`);
+  out.push(`<h2 id="s${si}">${esc(sec.h)}</h2>`);
+  sec.items.forEach(it=>{
+   if(it.type==='item'){
+    const s=st.scores[it.id]||'';
+    const btns=(it.pf?['P','F']:['P','G','F']).map(x=>`<button data-s="${x}" data-id="${it.id}" class="${s===x?'on':''}">${x}</button>`).join('');
+    out.push(`<div class="card ${s}" id="c_${it.id}"><div class="chead"><h3>${esc(it.title)}</h3><div class="score">${btns}</div></div>
+     <div class="cols">${it.look?`<div><div class="grp">👀 LOOK</div>${ckList(it.id+'L',it.look)}</div>`:''}${it.listen?`<div><div class="grp">👂 LISTEN</div>${ckList(it.id+'H',it.listen)}</div>`:''}</div>
+     ${it.warn?`<div class="warn">⚠️ ${esc(it.warn)}</div>`:''}
+     <div class="rule">${it.rule}</div>
+     <textarea data-n="${it.id}" placeholder="Evidence: timestamp, quote, fix…  (used in feedback)">${esc(st.notes[it.id]||'')}</textarea></div>`);
+   } else if(it.type==='list'){
+    out.push(`<div class="card"><div class="chead"><h3>${esc(it.title)}</h3></div><div class="cols">${it.groups.map((g,gi)=>`<div><div class="grp">${esc(g[0])}</div>${ckList(it.id+gi,g[1])}</div>`).join('')}</div>
+     ${it.ex?`<div class="ex">${esc(it.ex)}</div>`:''}${it.note?`<textarea data-n="${it.id}" placeholder="${esc(it.note)}">${esc(st.notes[it.id]||'')}</textarea>`:''}</div>`);
+   } else if(it.type==='log'){
+    out.push(`<div class="card"><table id="logt"><thead><tr><th>Narration gaps ≥30 s</th><th>Vague words</th><th>Aimless mouse</th><th>Window overlaps</th><th>Red flags (PII / AI / project screens)</th></tr></thead><tbody>${
+     st.log.map((r,ri)=>`<tr>${r.map((c,ci)=>`<td><input data-r="${ri}" data-c="${ci}" value="${esc(c)}" placeholder="m:ss"></td>`).join('')}</tr>`).join('')
+    }</tbody></table><div style="margin-top:8px"><button class="btn" onclick="st.log.push(['','','','','']);save();render()">+ Row</button></div></div>`);
+   } else if(it.type==='fb'){
+    const f=st.fb;
+    out.push(`<div class="card"><div class="row">
+     <div><label>Review #</label><input data-f="n" value="${esc(f.n)}"></div>
+     <div><label>Date @ time TZ</label><input data-f="date" value="${esc(f.date)}" placeholder="11/30/2026 @ 10:00 WAT"></div>
+     <div><label>Reviewer</label><input data-f="rev" value="${esc(f.rev)}"></div>
+     <div><label>Re-record</label><input data-f="rerec" value="${esc(f.rerec)}" placeholder="required / not required"></div></div>
+     <div style="margin-top:8px"><label style="font-size:12px;color:var(--mute)">What was done well (specific, with timestamp)</label><input data-f="pos" style="width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)" value="${esc(f.pos)}"></div>
+     <div style="margin-top:10px;display:flex;gap:8px"><button class="btn primary" onclick="buildFb()">Build feedback from F / G items</button><button class="btn" onclick="copyFb()">Copy</button></div>
+     <textarea id="fbout" placeholder="Score items F or G and add evidence in each card's notes, then Build. One line per issue in notes = one bullet."></textarea>
+     <div class="cols" style="margin-top:6px"><div><div class="grp">Before Send</div>${ckList('fbck',['Positive first, then header; newest review on top','One issue per bullet','Each bullet: item + timestamp + evidence/quote + fix + re-record?','Every F item is in the feedback','1a/1b fails say procedural / theoretical / workflow','Every P on 1a/1b has a growth note','Neutral: describes recording, not writer','QC/EPM-only notes → Internal Notes'])}</div></div></div>`);
+   }
+  });
+ });
+ document.getElementById('nav').innerHTML=nav.join('');
+ document.getElementById('main').innerHTML=out.join('');
+ document.getElementById('taskId').value=st.task;
+ summary();
+}
+
+function allItems(){return SECTIONS.flatMap(s=>s.items).filter(i=>i.type==='item')}
+function summary(){
+ const c={P:0,G:0,F:0};Object.values(st.scores).forEach(v=>{if(c[v]!=null)c[v]++});
+ cP.textContent='P '+c.P;cG.textContent='G '+c.G;cF.textContent='F '+c.F;
+ const items=allItems(),scored=items.filter(i=>st.scores[i.id]).length;
+ const sendBack=Object.entries(st.scores).some(([k,v])=>v==='F'&&k!=='18');
+ const v=document.getElementById('verdict');
+ if(sendBack){v.textContent='SEND BACK';v.style.background='var(--fbg)';v.style.color='var(--f)'}
+ else if(scored===items.length){v.textContent='APPROVE';v.style.background='var(--pbg)';v.style.color='var(--p)'}
+ else{v.textContent=`Scored ${scored}/${items.length}`;v.style.background='';v.style.color='var(--mute)'}
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.score button');if(!b)return;
+ const id=b.dataset.id,s=b.dataset.s;st.scores[id]=st.scores[id]===s?'':s;save();
+ const card=document.getElementById('c_'+id);card.className='card '+(st.scores[id]||'');
+ card.querySelectorAll('.score button').forEach(x=>x.classList.toggle('on',x.dataset.s===st.scores[id]));
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.k){st.checks[t.dataset.k]=t.checked;t.closest('label').classList.toggle('done',t.checked);save();}
+});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.n){st.notes[t.dataset.n]=t.value;save();}
+ else if(t.dataset.r!=null){st.log[+t.dataset.r][+t.dataset.c]=t.value;save();}
+ else if(t.dataset.f){st.fb[t.dataset.f]=t.value;save();}
+ else if(t.id==='taskId'){st.task=t.value;save();}
+});
+
+function buildFb(){
+ const f=st.fb,lines=[];
+ const fails=allItems().filter(i=>st.scores[i.id]==='F'), grows=allItems().filter(i=>st.scores[i.id]==='G');
+ lines.push(`Review ${f.n||'1'}: ${f.date||'MM/DD/YYYY @ HH:MM TZ'}. Reviewer: ${f.rev||'<Name>'}. ${f.pos||'<What was done well, with timestamp>'}. ${fails.length+grows.length} fix${fails.length+grows.length===1?'':'es'} needed; re-record ${f.rerec||'required'}.`,'');
+ const add=(it,tag)=>{const n=(st.notes[it.id]||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!n.length)lines.push(`- ${it.title}${tag}: <timestamp> "<quote / what's on screen>". <What's wrong>. <Fix>.`);
+  else n.forEach(x=>lines.push(`- ${it.title}${tag}: ${x}`));};
+ fails.filter(i=>i.id!=='18').forEach(i=>add(i,''));
+ grows.forEach(i=>add(i,' (growth note)'));
+ ['1a','1b'].forEach(id=>{if(st.scores[id]==='P'){const it=allItems().find(i=>i.id===id);lines.push(`- ${it.title} (growth note): <one concrete way to add complexity>`)}});
+ if(st.scores['18']==='F')lines.push('','[Internal note] Metadata.rtf corrected by reviewer: '+(st.notes['18']||'<what was fixed>'));
+ document.getElementById('fbout').value=lines.join('\n');
+}
+function copyFb(){const t=document.getElementById('fbout');t.select();navigator.clipboard?.writeText(t.value);}
+function resetAll(){if(!confirmReset())return;st=blank();save();render();scrollTo(0,0);}
+function confirmReset(){const b=document.querySelector('header .btn:last-of-type');if(b.dataset.arm){delete b.dataset.arm;b.textContent='New review';return true}b.dataset.arm=1;b.textContent='Click again to clear';setTimeout(()=>{delete b.dataset.arm;b.textContent='New review'},3000);return false}
+function exportJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'}));a.download=(st.task||'review').replace(/[^\w-]+/g,'_')+'.json';a.click();}
+function importJSON(inp){const r=new FileReader();r.onload=()=>{try{st=Object.assign(blank(),JSON.parse(r.result));save();render();}catch(e){alert('Not a valid review file')}};r.readAsText(inp.files[0]);inp.value='';}
+render();
+</script>
+</body>
+</html>
